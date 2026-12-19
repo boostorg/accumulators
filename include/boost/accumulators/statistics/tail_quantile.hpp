@@ -77,7 +77,7 @@ namespace impl
             );
 
             // If n is in a valid range, return result, otherwise return NaN or throw exception
-            if ( n < static_cast<std::size_t>(tail(args).size()))
+            if (n > 0 && n <= static_cast<std::size_t>(tail(args).size()))
             {
                // Note that the cached samples of the left are sorted in ascending order,
                // whereas the samples of the right tail are sorted in descending order
@@ -92,7 +92,7 @@ namespace impl
                 else
                 {
                     std::ostringstream msg;
-                    msg << "index n = " << n << " is not in valid range [0, " << tail(args).size() << ")";
+                    msg << "rank n = " << n << " is not in valid range [1, " << tail(args).size() << "]";
                     boost::throw_exception(std::runtime_error(msg.str()));
                     return Sample(0);
                 }

@@ -5,6 +5,7 @@
 
 // Test case for tail_quantile.hpp
 
+#include <stdexcept>
 #include <boost/random.hpp>
 #include <boost/test/unit_test.hpp>
 #include <boost/test/tools/floating_point_comparison.hpp>
@@ -71,6 +72,22 @@ void test_stat()
 
 }
 
+void test_rank_bounds()
+{
+    accumulator_set<int, stats<tag::tail_quantile<left> > > lo(left_tail_cache_size = 3);
+    accumulator_set<int, stats<tag::tail_quantile<right> > > hi(right_tail_cache_size = 3);
+    for (int i = 3; i <= 5; ++i)
+    {
+        lo(i);
+        hi(i);
+    }
+
+    BOOST_CHECK_EQUAL(quantile(lo, quantile_probability = 0.9), 5);
+    BOOST_CHECK_EQUAL(quantile(hi, quantile_probability = 0.1), 3);
+    BOOST_CHECK_THROW(quantile(lo, quantile_probability = 0.0), std::runtime_error);
+    BOOST_CHECK_THROW(quantile(hi, quantile_probability = 1.0), std::runtime_error);
+}
+
 ///////////////////////////////////////////////////////////////////////////////
 // init_unit_test_suite
 //
@@ -79,6 +96,7 @@ test_suite* init_unit_test_suite( int argc, char* argv[] )
     test_suite *test = BOOST_TEST_SUITE("tail_quantile test");
 
     test->add(BOOST_TEST_CASE(&test_stat));
+    test->add(BOOST_TEST_CASE(&test_rank_bounds));
 
     return test;
 }

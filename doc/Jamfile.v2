@@ -110,7 +110,7 @@ if [ os.name ] = NT
 {
     CP = copy /y ;
     MKDIR = mkdir ;
-    FROM = \\..\\..\\..\\html\\statsdoc\\*.png ;
+    FORMULAS = \\form_*.png ;
     TOHTML = .\\html\\images\\accumulators ;
     TOPDF = \\images\\accumulators ;
 }
@@ -118,18 +118,18 @@ else
 {
     CP = cp ;
     MKDIR = mkdir -p ;
-    FROM = /../../html/statsdoc/*.png ;
+    FORMULAS = /form_*.png ;
     TOHTML = ./html/images/accumulators ;
     TOPDF = /images/accumulators ;
 }
 
+# Doxygen places the images in the directory next to statsdoc.html
+# with the same name minus the suffix, independent of the build layout.
 actions copy-latex-pngs
 {
     $(MKDIR) $(TOHTML)
-    $(MKDIR) $(<:D)$(TOPDF)
-    $(CP) $(<:D)$(FROM) $(TOHTML)
-    $(CP) $(<:D)$(FROM) $(<:D)$(TOPDF)
-    echo "Stamped" > "$(<)"
+    $(MKDIR) "$(<:D)$(TOPDF)"
+    $(CP) "$(>:S=)"$(FORMULAS) $(TOHTML) && $(CP) "$(>:S=)"$(FORMULAS) "$(<:D)$(TOPDF)" && echo "Stamped" > "$(<)"
 }
 
 # This causes the png files built above to be copied into the

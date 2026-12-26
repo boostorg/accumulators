@@ -12,6 +12,7 @@
 #include <boost/version.hpp>
 #include <boost/assert.hpp>
 #include <boost/circular_buffer.hpp>
+#include <boost/scoped_array.hpp>
 #include <boost/range/iterator_range.hpp>
 #include <boost/accumulators/accumulators_fwd.hpp>
 #include <boost/accumulators/framework/extractor.hpp>
@@ -33,9 +34,17 @@ void save(Archive& ar, const circular_buffer<T>& b, const unsigned int /* versio
     ar << b.capacity();
     ar << size;
     const typename circular_buffer<T>::const_array_range one = b.array_one();
-    const typename circular_buffer<T>::const_array_range two = b.array_two();
-    ar.save_binary(one.first, one.second*sizeof(T));
-    ar.save_binary(two.first, two.second*sizeof(T));
+    if (one.second == size)
+    {
+        ar.save_binary(one.first, size*sizeof(T));
+    }
+    else
+    {
+        // Match the single load_binary call. Text archives pad each binary
+        // block separately, so a split in the middle can corrupt the data.
+        circular_buffer<T> contiguous(b);
+        ar.save_binary(contiguous.linearize(), size*sizeof(T));
+    }
 }
 
 template <class Archive, class T>
@@ -47,10 +56,9 @@ void load(Archive& ar, circular_buffer<T>& b, const unsigned int /* version */)
     b.set_capacity(capacity);
     ar >> size;
     b.clear();
-    const typename circular_buffer<T>::pointer buff = new T[size*sizeof(T)];
-    ar.load_binary(buff, size*sizeof(T));
-    b.insert(b.begin(), buff, buff+size);
-    delete[] buff;
+    boost::scoped_array<T> buff(new T[size]);
+    ar.load_binary(buff.get(), size*sizeof(T));
+    b.insert(b.begin(), buff.get(), buff.get()+size);
 }
 
 template<class Archive, class T>

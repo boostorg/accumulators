@@ -54,13 +54,23 @@ void test_persistency()
         acc(4);
         acc(5);
         BOOST_CHECK_EQUAL(12, rolling_sum(acc));
+        // Split the four buffered values across two physical ranges.
+        acc(6);
+        BOOST_CHECK_EQUAL(15, rolling_sum(acc));
         boost::archive::text_oarchive oa(ss);
         acc.serialize(oa, 0);
     }
     accumulator_set<int, stats<tag::rolling_sum> > acc(tag::rolling_window::window_size = 3);
     boost::archive::text_iarchive ia(ss);
     acc.serialize(ia, 0);
-    BOOST_CHECK_EQUAL(12, rolling_sum(acc));
+    BOOST_CHECK_EQUAL(15, rolling_sum(acc));
+    // Updating the sum also checks the values restored into the window.
+    acc(7);
+    BOOST_CHECK_EQUAL(18, rolling_sum(acc));
+    acc(8);
+    BOOST_CHECK_EQUAL(21, rolling_sum(acc));
+    acc(9);
+    BOOST_CHECK_EQUAL(24, rolling_sum(acc));
 }
 
 ///////////////////////////////////////////////////////////////////////////////

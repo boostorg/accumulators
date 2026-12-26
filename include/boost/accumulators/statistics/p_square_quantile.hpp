@@ -188,9 +188,29 @@ namespace impl
             }
         }
 
-        result_type result(dont_care) const
+        template<typename Args>
+        result_type result(Args const &args) const
         {
-            return this->heights[2];
+            std::size_t const cnt = count(args);
+            if (cnt == 0 || cnt > this->heights.size())
+            {
+                return this->heights[2];
+            }
+
+            // All samples are still available. Find the nearest rank without
+            // changing the markers used by the first P^2 update.
+            array_type ordered = this->heights;
+            if (cnt < ordered.size())
+            {
+                std::sort(ordered.begin(), ordered.begin() + cnt);
+            }
+            float_type const target = this->p * float_type(cnt);
+            std::size_t rank = 1;
+            while (rank < cnt && float_type(rank) < target)
+            {
+                ++rank;
+            }
+            return ordered[rank - 1];
         }
 
         // make this accumulator serializeable

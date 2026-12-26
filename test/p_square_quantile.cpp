@@ -24,6 +24,29 @@ using namespace boost::accumulators;
 
 typedef accumulator_set<double, stats<tag::p_square_quantile> > accumulator_t;
 
+void test_initial_samples()
+{
+    accumulator_t lower(quantile_probability = 0.);
+    accumulator_t middle(quantile_probability = 0.5);
+    accumulator_t upper(quantile_probability = 0.75);
+    accumulator_t highest(quantile_probability = 1.);
+    double const samples[] = {6, -2, 10, 4, 8};
+    double const medians[] = {6, -2, 6, 4, 6};
+    double const third_quartiles[] = {6, 6, 10, 6, 8};
+
+    for (std::size_t i = 0; i < 5; ++i)
+    {
+        lower(samples[i]);
+        middle(samples[i]);
+        upper(samples[i]);
+        highest(samples[i]);
+        BOOST_CHECK_EQUAL(p_square_quantile(middle), medians[i]);
+        BOOST_CHECK_EQUAL(p_square_quantile(upper), third_quartiles[i]);
+    }
+    BOOST_CHECK_EQUAL(p_square_quantile(lower), -2.);
+    BOOST_CHECK_EQUAL(p_square_quantile(highest), 10.);
+}
+
 ///////////////////////////////////////////////////////////////////////////////
 // test_stat
 //
@@ -114,6 +137,7 @@ test_suite* init_unit_test_suite( int argc, char* argv[] )
 {
     test_suite *test = BOOST_TEST_SUITE("p_square_quantile test");
 
+    test->add(BOOST_TEST_CASE(&test_initial_samples));
     test->add(BOOST_TEST_CASE(&test_stat));
     test->add(BOOST_TEST_CASE(&test_persistency));
 

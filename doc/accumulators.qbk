@@ -1772,8 +1772,11 @@ For more implementation details, see
 
 [section:p_square_quantile p_square_quantile ['and variants]]
 
-Single quantile estimation with the [^P^2] algorithm. For more implementation details, see
-[classref boost::accumulators::impl::p_square_quantile_impl [^p_square_quantile_impl]]
+For the first five samples, the estimator uses the nearest-rank method. With `n` samples and
+probability `p`, it returns the sample at one-based rank `max(1, ceil(n * p))` in sorted order.
+For example, the median of two samples is the smaller one. Starting with the sixth sample,
+the estimator uses the [^P^2] algorithm. For more implementation details, see
+[classref boost::accumulators::impl::p_square_quantile_impl [^p_square_quantile_impl]].
 
 [variablelist
     [[Result Type] [``
